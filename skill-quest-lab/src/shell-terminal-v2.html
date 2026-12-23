@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07061a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Skill Quest Lab · Imminence terminal edition</title>
+<style>/*FONTS*/
+:root{--bg:#07061a;--panel:#0d0b26;--panel2:#141139;--line:#25205a;--txt:#e3e1f7;--dim:#8c87b8;--g:#7c6cff;--g2:#a99dff;--c:#a99dff;--y:#ffd166;--m:#c3b8ff;--r:#ff4d5e;--b:#7c6cff;--ok:#3ddc97;--ink:#07061a;--acc-rgb:124,108,255;--wc:var(--g);--toph:52px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--toph) + 14px);color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--txt);font:15.5px/1.8 JBM,ui-monospace,Consolas,monospace;padding:26px 16px 90px;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+ background-image:radial-gradient(circle at 15% -10%,rgba(var(--acc-rgb),.13),transparent 42%),radial-gradient(circle at 100% 40%,rgba(var(--acc-rgb),.06),transparent 40%),linear-gradient(rgba(255,255,255,.017) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.017) 1px,transparent 1px);
+ background-size:auto,auto,28px 28px,28px 28px;background-attachment:fixed}
+.crt{pointer-events:none;position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:50;mix-blend-mode:multiply}
+::selection{background:rgba(var(--acc-rgb),.55);color:#fff}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.win{max-width:1020px;margin:0 auto;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:0 40px 100px rgba(0,0,0,.65),0 0 0 1px rgba(var(--acc-rgb),.06)}
+.win-bar,.t-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;font-size:12.5px;color:var(--dim)}
+.win-bar{position:sticky;top:0;z-index:56}
+.win-bar i,.t-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f56;display:block;flex:none}
+.win-bar i:nth-child(2),.t-bar i:nth-child(2){background:#ffbd2e}
+.win-bar i:nth-child(3),.t-bar i:nth-child(3){background:#27c93f}
+.win-bar .wt{margin-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;flex:1 1 auto}
+.wst{flex:none;display:inline-flex;align-items:center;gap:5px;font:700 11.5px JBM,monospace;color:var(--g2);border:1px solid var(--line);border-radius:5px;padding:4px 8px;white-space:nowrap}
+.wst .k{color:var(--dim);font-weight:400}
+.wst.y{color:var(--y)}
+.kbtn{flex:none;font:700 11.5px JBM,monospace;color:var(--g2);background:transparent;border:1px solid var(--line);border-radius:5px;padding:6px 10px;cursor:pointer;min-height:32px;white-space:nowrap}
+.kbtn:hover{border-color:var(--g);color:#fff}
+.screen{padding:30px 38px 40px}
+
+/* hero */
+.hero{padding:10px 0 26px;border-bottom:1px dashed var(--line);margin-bottom:10px;position:relative}
+.hero:after{content:"";display:block;height:3px;margin-top:22px;background:linear-gradient(90deg,var(--g),transparent 45%,var(--r))}
+.topline{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.im-mark{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.24em;color:#fff;font-size:15px}
+.im-dot{width:12px;height:12px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px rgba(124,108,255,.25),0 0 18px rgba(124,108,255,.9)}
+.tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:11px;font-weight:800;letter-spacing:.12em;border:1px solid var(--line);background:var(--panel2);padding:3px 10px;border-radius:20px;color:var(--g2)}
+.kick{font-size:12.5px;letter-spacing:.32em;color:var(--g);font-weight:700}
+h1.big{font-size:clamp(40px,8vw,84px);line-height:1;margin:14px 0 10px;font-weight:800;letter-spacing:0;color:#fff;text-shadow:0 0 28px rgba(var(--acc-rgb),.55)}
+.sub{font-style:italic;color:var(--g2);font-size:16px;margin:0 0 18px}
+.boot{font-size:13px;color:var(--dim)}
+.boot div{animation:type .5s steps(20) both}
+.boot div:nth-child(2){animation-delay:.25s}.boot div:nth-child(3){animation-delay:.5s}.boot div:nth-child(4){animation-delay:.75s}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.g{color:var(--g);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 6px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:10px;text-align:center}
+.stat b{display:block;font-size:28px;color:var(--g2);line-height:1.1;text-shadow:0 0 14px rgba(var(--acc-rgb),.5)}
+.stat span{font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+
+/* headings and text */
+h1,h2,h3,h4{text-wrap:balance}
+h2{margin:48px 0 14px;font-size:21px;line-height:1.35;color:#fff;font-weight:800;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+h2 .h-tag{font-size:12px;color:#000;background:var(--g);padding:1px 7px;border-radius:3px;margin-right:10px;vertical-align:3px}
+h3{margin:0 0 10px;font-size:17px;color:var(--g2);line-height:1.4}
+.h-hash{color:var(--g);margin-right:4px}
+p{margin:0 0 13px}
+p.lead,.lead{font-size:16.5px;color:#fff}
+strong,b{color:#fff;font-weight:700}
+em,i{color:var(--g2)}
+.small{font-size:13px;color:var(--dim)}
+.big{font-size:16.5px;color:#fff}
+code{font-family:inherit;background:var(--panel2);color:var(--g2);border:1px solid var(--line);padding:1px 6px;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:#030212;color:#f4efe8;border:1px solid var(--line);border-left:3px solid var(--g);padding:12px 14px;border-radius:6px;font:13px/1.7 JBM,ui-monospace,monospace;margin:10px 0 14px}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+ul,ol{list-style:none;margin:0 0 14px;padding:0}
+ul>li{display:flex;gap:12px;align-items:flex-start;margin:0 0 9px}
+ul>li:before{content:">";flex:none;min-width:14px;color:var(--g);font-weight:800}
+ol{counter-reset:n}
+ol>li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;margin:0 0 9px}
+ol>li:before{content:"[" counter(n,decimal-leading-zero) "]";flex:none;min-width:38px;color:var(--y);font-weight:800}
+li>*{min-width:0}
+.pill{display:inline-block;font-weight:800;font-size:.86em;padding:1px 9px;border-radius:20px;white-space:nowrap;line-height:1.6}
+.pill.blue{background:rgba(124,108,255,.18);color:var(--g2);border:1px solid rgba(124,108,255,.6)}
+.pill.yellow{background:rgba(255,209,102,.14);color:var(--y);border:1px solid rgba(255,209,102,.5)}
+.pill.red{background:rgba(255,77,94,.16);color:#ff8a95;border:1px solid rgba(255,77,94,.55)}
+.pill.green{background:rgba(61,220,151,.14);color:var(--ok);border:1px solid rgba(61,220,151,.5)}
+
+/* buttons */
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:5px;border:1px solid var(--bc,var(--g));font:800 12.5px/1.3 JBM,ui-monospace,monospace;letter-spacing:.08em;background:var(--bc,var(--g));color:#000;text-decoration:none;box-shadow:0 0 14px color-mix(in srgb,var(--bc,var(--g)) 40%,transparent);text-align:center;transition:filter .12s}
+.btn:hover{filter:brightness(1.15)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;filter:none}
+.btn.ghost{background:transparent;color:var(--bc,var(--g2));border-color:var(--bc,var(--line));box-shadow:none}
+.btn.ghost:hover{border-color:var(--g);color:#fff}
+.btn .p{opacity:.65}
+
+/* terminal windows */
+.term{margin:14px 0 20px;border:1px solid var(--line);border-radius:9px;background:var(--panel);overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.term .t-bar{border-radius:0;padding:9px 13px}
+.t-title{margin-left:8px;color:#fff;font-weight:800;letter-spacing:.06em;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-right{margin-left:auto;flex:none;font-size:11.5px;font-weight:800}
+.t-body{padding:14px 18px 6px}
+.t-body>*:last-child{margin-bottom:8px}
+.bx{display:inline-block;padding:0 6px;border-radius:3px;font-weight:900;margin-right:2px}
+.bx.why{background:rgba(var(--acc-rgb),.2);color:var(--g2)}
+.bx.do{background:var(--g);color:#000}
+.bx.warn{background:var(--r);color:#fff}
+.bx.note{background:var(--panel);color:var(--dim);border:1px solid var(--line)}
+.box.why{border-left:3px solid var(--g)}
+.box.do{border-color:rgba(var(--acc-rgb),.5)}
+.box.do>.t-bar{background:linear-gradient(90deg,rgba(var(--acc-rgb),.22),var(--panel2))}
+.box.warn{border-color:rgba(255,90,60,.55)}
+.box.warn>.t-bar{background:linear-gradient(90deg,rgba(255,60,40,.25),var(--panel2))}
+.box.good{border-color:rgba(61,220,151,.5)}
+.box.good>.t-bar{background:linear-gradient(90deg,rgba(61,220,151,.2),var(--panel2))}
+
+/* contents (ls ./worlds) */
+.tocwin .t-body{padding:6px 0}
+.toc-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:10px;padding:8px 16px;text-decoration:none;border-bottom:1px dashed var(--line);font-size:14px;align-items:baseline;cursor:pointer}
+.toc-row:last-child{border-bottom:0}
+.toc-row:hover{background:rgba(var(--acc-rgb),.08)}
+.toc-row .tn{color:var(--g);font-weight:800}
+.toc-row .tt{color:#fff;font-weight:700}
+.toc-row .td{color:var(--dim)}
+.toc-row .tb{color:var(--g2);letter-spacing:-.02em;white-space:nowrap}
+.toc-row.here{background:var(--panel2)}
+.here-t{color:var(--y);font-size:11.5px;font-weight:800;letter-spacing:.08em;margin-left:8px}
+
+/* parts (worlds) */
+.part{margin:70px 0 22px;padding:34px 26px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(140deg,var(--panel2),var(--bg) 70%);position:relative;overflow:hidden}
+.part:before{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc-rgb),.28),transparent 65%);pointer-events:none}
+.part-k{color:var(--g);font-weight:800;letter-spacing:.3em;font-size:13px}
+.part-k:before{content:"$ cd ";color:var(--dim);letter-spacing:0;font-weight:500}
+.part-t{font-size:clamp(28px,5vw,46px);line-height:1.08;margin:10px 0 12px;color:#fff;font-weight:800;border:0;padding:0;display:block}
+.part-e{color:var(--g2);font-style:italic;margin:0;max-width:64ch}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 16px}
+.mcard{display:flex;flex-direction:column;text-decoration:none;margin:0 0 16px;transition:border-color .12s,transform .12s}
+.mcard:hover{border-color:var(--g);transform:translateY(-2px)}
+.mcard .t-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:12px 15px 12px}
+.mcard .mt{font-size:15.5px;color:#fff;font-weight:800;line-height:1.4}
+.mcard .sum{font-size:13px;color:var(--dim);line-height:1.6;flex:1}
+.mcard .foot{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--dim);border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.dots{white-space:nowrap}
+.dots .on{color:var(--g2);font-weight:800}
+.dots .off{color:#3b3570}
+.done-t{color:var(--ok);font-weight:800}
+
+/* badge shelf */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.bdg{display:grid;justify-items:center;gap:4px;text-align:center;font-size:11.5px;font-weight:700;color:#fff;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:12px 6px}
+.bdg svg{width:56px;height:56px;filter:drop-shadow(0 0 10px rgba(var(--acc-rgb),.7))}
+.bdg .st{font-size:10px;color:var(--dim);letter-spacing:.14em}
+.bdg.off{opacity:.38}
+.bdg.off svg{filter:none}
+
+/* chapter header (section bar) */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:4px 10px;margin-top:4px}
+.back:hover{color:#fff;border-color:var(--g)}
+.secbar{display:flex;gap:16px;align-items:center;margin:18px 0 18px;padding:14px 18px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--r)}
+.secbar .sn{font-size:26px;font-weight:800;color:var(--r);text-shadow:0 0 14px rgba(225,29,72,.5);flex:none}
+.secbar h1{margin:0;padding:0;border:0;font-size:clamp(19px,3.2vw,24px);line-height:1.3;color:#fff;font-weight:800}
+.secbar .ss{color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
+
+/* story log */
+.say{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0 0 10px;align-items:baseline}
+.say .who{font-weight:800;white-space:nowrap}
+.s-ada .who{color:var(--m)}
+.s-juno .who,.s-sad .who{color:var(--g2)}
+.s-you .who{color:var(--y)}
+.s-gate .who{color:var(--r)}
+.s-you .msg{color:#fff}
+
+/* tabs: tmux windows */
+.tabs{position:sticky;top:var(--toph);z-index:30;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:4px 0 6px;background:color-mix(in srgb,var(--bg) 96%,transparent);border-bottom:1px dashed var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:40px;padding:6px 12px;border-radius:5px;border:1px solid var(--line);background:var(--panel);font:800 12.5px JBM,monospace;letter-spacing:.04em;color:var(--dim);display:inline-flex;align-items:center;gap:6px}
+.tab .n{color:var(--g)}
+.tab:hover{color:#fff;border-color:var(--g)}
+.tab[aria-selected=true]{background:var(--g);border-color:var(--g);color:#000}
+.tab[aria-selected=true] .n{color:#000}
+.tab.ck:after{content:"✓";color:var(--ok);font-weight:900}
+.tab.ck[aria-selected=true]:after{color:#000}
+
+/* pro kit word list */
+.terms{margin:0;padding:0}
+.terms li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 14px;padding:8px 0;margin:0;border-bottom:1px dashed var(--line)}
+.terms li:before{content:none}
+.terms li:last-child{border-bottom:0}
+.terms b{color:var(--g2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.grid2 .term{margin:0 0 16px}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--dim);flex-wrap:wrap}
+.qbar{font-size:13px;color:var(--g2);margin:4px 0 12px;white-space:nowrap;overflow:hidden}
+.q{font-size:clamp(16.5px,2.6vw,19px);font-weight:800;color:#fff;line-height:1.5;margin-bottom:14px}
+.q:before{content:"? ";color:var(--y)}
+.opts{display:grid;gap:8px;counter-reset:o}
+.opt{counter-increment:o;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:10px 14px;min-height:48px;font:500 14.5px/1.6 JBM,ui-monospace,monospace;color:var(--txt)}
+.opt:before{content:"[" counter(o,upper-alpha) "]";color:var(--y);font-weight:800}
+.opt:hover{border-color:var(--g);color:#fff}
+.opt.ok{border-color:var(--ok);background:rgba(61,220,151,.1);color:#fff}
+.opt.ok:before{content:"[✓]";color:var(--ok)}
+.opt.bad{border-color:var(--r);background:rgba(255,77,94,.1);animation:shake .3s}
+.opt.bad:before{content:"[✗]";color:var(--r)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.why{margin-top:12px;padding:12px 14px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--g)}
+.why.ok{border-left-color:var(--ok)}
+.why.bad{border-left-color:var(--r)}
+.why.ok>b:first-child{color:var(--ok)}
+.why.bad>b:first-child{color:#ff8a95}
+.score{text-align:center;display:grid;gap:10px;justify-items:center;padding:10px 0}
+.score .face{font-size:28px;color:var(--g2);font-weight:800}
+.score .num{font-size:64px;font-weight:800;line-height:1;color:#fff;text-shadow:0 0 28px rgba(var(--acc-rgb),.7)}
+.kbd-hint{font-size:11.5px;color:var(--dim);margin-top:10px}
+.iv .ans{display:none;border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.iv.open .ans{display:block}
+
+/* finish */
+.req{display:grid;gap:2px;margin:0 0 12px}
+.req span{font-size:13.5px;color:var(--dim)}
+.req span.y{color:#fff}
+.req .bx2{font-weight:800;margin-right:8px}
+.req span.y .bx2{color:var(--ok)}
+
+/* footer */
+footer{margin-top:40px;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;color:var(--dim)}
+.eof{margin-top:46px;text-align:center;color:var(--dim);letter-spacing:.3em;font-size:12px}
+
+/* tmux */
+.tmux{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:6px;background:var(--g);color:#000;font-size:12.5px;font-weight:800;padding:3px 8px calc(3px + env(safe-area-inset-bottom,0px))}
+.tm-s{background:#000;color:var(--g);padding:1px 8px;flex:none;text-decoration:none}
+.tm-l{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tm-l::-webkit-scrollbar{display:none}
+.tmux .tm-l a{flex:none;color:#000;text-decoration:none;padding:2px 7px;border-radius:2px;white-space:nowrap}
+.tmux .tm-l a:hover,.tmux .tm-l a.on{background:#000;color:var(--g)}
+.tm-r{flex:none;white-space:nowrap}
+#clock{font-variant-numeric:tabular-nums;background:#000;color:var(--g);padding:1px 7px;border-radius:3px;margin-left:4px}
+
+/* palette, toast, confetti, modal */
+.pal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;justify-content:center;padding:10vh 14px 0}
+.pal[hidden]{display:none}
+.pal-in{width:min(640px,100%);max-height:70vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--g);border-radius:10px;box-shadow:0 0 40px rgba(var(--acc-rgb),.35);overflow:hidden;align-self:flex-start}
+.pal-h{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.pp{color:var(--g);font-weight:800;flex:none}
+#palq{flex:1;background:transparent;border:0;outline:none;color:#fff;font:16px JBM,monospace}
+.pal-l{overflow:auto}
+.pal-l a{display:flex;gap:10px;padding:8px 14px;text-decoration:none;font-size:14px;border-bottom:1px dashed var(--line);color:#fff}
+.pal-l a .pk{color:var(--dim);flex:none;min-width:3.2em}
+.pal-l a.l1{color:var(--g2);font-weight:800}
+.pal-l a.sel,.pal-l a:hover{background:rgba(var(--acc-rgb),.18);color:#fff}
+.toast{position:fixed;right:18px;bottom:44px;z-index:90;max-width:calc(100% - 36px);background:#000;border:1px solid var(--g);color:var(--g);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast:before{content:"$ ";color:#fff}
+.plus{position:fixed;z-index:85;pointer-events:none;font-weight:800;font-size:18px;color:var(--g2);text-shadow:0 0 12px rgba(var(--acc-rgb),.9),0 0 2px #000;animation:rise 1s ease-out forwards}
+@keyframes rise{to{transform:translateY(-60px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:84;width:100%;height:100%}
+.timer{width:92px;height:92px;flex:none}
+.modal{position:fixed;inset:0;z-index:95;background:rgba(3,2,12,.85);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .term{width:min(440px,100%);margin:0;border-color:rgba(255,77,94,.6)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.crt,.tmux,.toast,.kbtn,.pal,.modal,#fx{display:none!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.win-bar,.tabs{position:static}}
+
+/* ===== mobile pass (same as the guide) ===== */
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ body{padding:0 0 64px;font-size:14.5px;line-height:1.75;background-attachment:scroll}
+ .win{border-radius:0;border-left:0;border-right:0;max-width:none}
+ .win-bar{border-radius:0;padding:9px 10px;gap:6px}
+ .win-bar i{width:9px;height:9px}
+ .win-bar .wt{margin-left:4px;font-size:11.5px}
+ .win-bar .wt .full{display:none}
+ .wst{padding:3px 6px;font-size:11px}
+ .wst .xb{display:none}
+ .kbtn{font-size:0;padding:6px 9px;min-height:34px}.kbtn:before{content:"⌘K";font-size:12px}
+ .screen{padding:18px 14px 30px}
+ .crt{display:none}
+ .topline{flex-wrap:wrap}
+ .tags{margin-left:0}
+ .kick{letter-spacing:.2em;font-size:11px}
+ .sub{font-size:14.5px}
+ .boot{font-size:12px;line-height:1.7}
+ .boot div{animation:none}
+ h2{font-size:18px;margin:36px 0 12px}
+ h3{font-size:15.5px}
+ p.lead,.lead{font-size:15px}
+ .part{margin:46px 0 18px;padding:24px 16px;border-radius:8px}
+ .part-k{font-size:11.5px;letter-spacing:.2em}
+ .secbar{padding:12px 14px;gap:12px;align-items:flex-start}
+ .secbar .sn{font-size:19px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .stat{padding:8px 4px}
+ .stat b{font-size:22px}
+ .stat span{font-size:9.5px;letter-spacing:.08em}
+ .term{margin:12px -4px 18px;border-radius:8px}
+ .mcard,.grid2 .term{margin:0 -4px 14px}
+ .t-body{padding:12px 13px 4px}
+ .term .t-bar{padding:8px 10px;gap:5px}
+ .term .t-bar i{width:8px;height:8px}
+ .t-title{font-size:11px;margin-left:4px}
+ .toc-row{grid-template-columns:34px minmax(0,1fr) auto;padding:9px 12px;font-size:13.5px;gap:6px 10px}
+ .toc-row .tb{display:none}
+ .terms li{grid-template-columns:minmax(0,1fr)}
+ .say{grid-template-columns:minmax(0,1fr);gap:0}
+ .tmux{padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:4px;font-size:12px}
+ .tm-s{display:none}
+ .tmux .tm-l a{padding:5px 8px}
+ .tm-r{font-size:11px;background:var(--g);padding-left:6px;box-shadow:-10px 0 8px -2px var(--g)}
+ #clock{padding:2px 6px;font-size:11.5px}
+ .kbd-hint{display:none}
+ .pal{padding:8vh 8px 0}
+ .pal-in{max-height:76vh}
+}
+/* aliases used by the app's windows */
+.term.acc{border-color:rgba(var(--acc-rgb),.5)}
+.term.acc>.t-bar{background:linear-gradient(90deg,rgba(var(--acc-rgb),.22),var(--panel2))}
+.term.why{border-left:3px solid var(--g)}
+.term.warn{border-color:rgba(255,90,60,.55)}
+.term.warn>.t-bar{background:linear-gradient(90deg,rgba(255,60,40,.25),var(--panel2))}
+.term.good{border-color:rgba(61,220,151,.5)}
+.term.good>.t-bar{background:linear-gradient(90deg,rgba(61,220,151,.2),var(--panel2))}
+@media(max-width:700px){.kbtn.snd{font-size:11px}.kbtn.snd:before{content:none}}
+
+/* app extras in the guide's look */
+.done-badge{color:var(--ok);font-weight:800;letter-spacing:.06em;font-size:12px}
+.dim{color:var(--dim)}
+.term.log .t-body{padding:14px 16px}
+.term.lesson h3{color:#fff}
+.finish{margin-top:22px}
+.panel{min-height:40px}
+.mcard .t-right .pill{font-size:10px;padding:2px 8px}
+.secbar .ss .pill{margin-left:6px;vertical-align:middle}
+.cmdk{margin:12px 0 0;color:var(--g2);font-weight:800;font-size:12.5px;letter-spacing:.06em}.cmdk:before{content:"$ ";color:var(--dim);font-weight:500}
+.toc-row .tt small{display:block;color:var(--dim);font-weight:400;font-size:12px;line-height:1.4}
+.toc-row .here-t{margin-left:8px}
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<div class="win">
+<header class="win-bar" id="top"><i></i><i></i><i></i><a class="wt" href="#home">imminence@mercor: ~/skill-quest-lab</a></header>
+<div class="screen"><main id="app"><div class="boot"><span class="g">[  OK  ]</span> loading skill-quest-lab ...</div></main><div class="eof">-- EOF --</div></div>
+</div>
+<nav class="tmux" aria-label="Worlds"><a class="tm-s" href="#home">[mercor]</a><span class="tm-l" id="tml"></span><span class="tm-r"><span id="prog">0%</span> · <span id="ticks"></span><span id="clock"></span></span></nav>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal"><div class="term" id="modalc"></div></div>
+<div class="pal" id="pal" hidden><div class="pal-in" role="dialog" aria-label="Jump to a chapter"><div class="pal-h"><span class="pp">jump$</span><input id="palq" type="text" placeholder="type a chapter or world…" autocomplete="off" spellcheck="false" aria-label="Search chapters"></div><div id="pall" class="pal-l"></div></div></div>
+<script>
+/*DATA*/
+</script>
+<script>
+{
+const WS=window.WORLDS,MS=window.MODS,GEN=window.GENERAL_IV||[];
+const $=s=>document.querySelector(s);
+const KEY='skillquest.v1';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const def=()=>({xp:0,mods:{},streak:0,last:'',sound:true,badges:[],mock:0,quick:0});
+let S=def();
+const wOf=id=>WS.find(w=>w.id===id);
+const mOf=id=>MS.find(m=>m.id===id);
+const ms=id=>S.mods[id]||(S.mods[id]={l:0,p:0,q:0,qk:[],iv:[],pr:[],done:0});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r.xp==='number')return Object.assign(def(),r)}catch(e){}return null}
+const TITLES=['Newcomer','Apprentice','Rater','Grader','Rubric Ranger','Prompt Smith','Pixel Judge','Show Caller','Bug Hunter','Code Critic','Master Trainer','Expert'];
+const need=L=>55*L*(L-1);
+function level(){let L=1;while(L<60&&S.xp>=need(L+1))L++;return L}
+const title=L=>TITLES[Math.min(L,TITLES.length)-1]+(L>TITLES.length?' '+(L-TITLES.length+1):'');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const doneCount=()=>MS.filter(m=>ms(m.id).done).length;
+const worldMods=w=>MS.filter(m=>m.w===w);
+const nextMod=()=>MS.find(m=>!ms(m.id).done)||MS[MS.length-1];
+const pad2=n=>String(n).padStart(2,'0');
+/* terminal accent for each world (brighter for a dark screen) */
+const TC={};
+const col=w=>'#7c6cff';
+const slugW=w=>(w.short||w.n).toLowerCase().replace(/^the /,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const bar=(f,n=12)=>{const k=Math.round(Math.max(0,Math.min(1,f))*n);return '['+'#'.repeat(k)+'-'.repeat(n-k)+']'};
+const win=(t,body,cls='',right='',attrs='')=>`<div class="term ${cls}"${attrs}><div class="t-bar"><i></i><i></i><i></i><span class="t-title">${t}</span>${right?`<span class="t-right">${right}</span>`:''}</div><div class="t-body">${body}</div></div>`;
+
+/* sound */
+let AC=null;
+function tone(notes,type='triangle',len=.12,vol=.12){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;for(const f of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len*1.8);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len*2);t+=len}}catch(e){}}
+const sfx={ok:()=>tone([660,880],'square',.08,.05),bad:()=>tone([220,180],'sawtooth',.14,.05),win:()=>tone([523,659,784,1047],'square',.09,.06),tap:()=>tone([520],'sine',.05,.05)};
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* confetti: terminal glyph burst */
+const cv=$('#fx'),cx=cv.getContext('2d');let P=[],raf=0;
+const COLS=['#7c6cff','#a99dff','#ffd166','#ff4d5e','#c3b8ff','#3ddc97','#ffffff'];
+const GL='01#$>_{}[]*+</>';
+function burst(x,y,n=40,spread=1){if(reduce)return;const dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(3+Math.random()*7)*spread;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5*spread,r:11+Math.random()*7,c:COLS[i%COLS.length],t:0,rot:(Math.random()-.5)*.6,ch:GL[Math.floor(Math.random()*GL.length)]})}if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,innerWidth,innerHeight);P=P.filter(p=>p.t<90&&p.y<innerHeight+20);for(const p of P){p.t++;p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.max(0,1-p.t/90);cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=8;cx.font=`800 ${p.r}px JBM,ui-monospace,monospace`;cx.fillText(p.ch,0,0);cx.restore()}raf=P.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
+const party=()=>{burst(innerWidth*.2,innerHeight*.5,50,1.3);burst(innerWidth*.8,innerHeight*.5,50,1.3);burst(innerWidth*.5,innerHeight*.35,60,1.5)};
+
+/* toast + floating xp */
+let tt=0;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function floatXP(n,ev){const x=ev&&ev.clientX?ev.clientX:innerWidth/2,y=ev&&ev.clientY?ev.clientY:innerHeight/2;const d=document.createElement('div');d.className='plus';d.textContent='+'+n+' xp';d.style.left=(x-30)+'px';d.style.top=(y-30)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function gain(n,ev){const L0=level();S.xp+=n;const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.streak=(S.last===today(y))?S.streak+1:1;S.last=t;if(S.streak>1)setTimeout(()=>toast(S.streak+' day streak. Keep the fire going.'),600)}floatXP(n,ev);const L1=level();if(L1>L0){setTimeout(()=>{toast('level up: you are now a '+title(L1));sfx.win();party()},500)}save();topbar()}
+
+/* faces and speakers */
+const face=(mood)=>mood==='sad'?'[•︵•]':'[•‿•]';
+const AV={juno:'juno',ada:'ada',you:'you',gate:'interviewer',sad:'juno'};
+function story(lines,t='tail -f lab.log'){return win(t,lines.map(([who,tx])=>{const k=AV[who]?who:'ada';return `<div class="say s-${k}"><span class="who">${AV[k]}@lab&gt;</span><div class="msg">${tx}</div></div>`}).join(''),'log')}
+function glyph(id,x,y,r,c){const s=r*.55,k=`stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"`;switch(id){
+case 'start':return `<path d="M${x-s*.6} ${y+s}V${y-s}l${s*1.3} ${s*.45}-${s*1.3} ${s*.45}" ${k}/>`;
+case 'judge':return `<path d="M${x-s} ${y}l${s*.6} ${s*.6} ${s*1.3}-${s*1.3}" ${k}/>`;
+case 'pixel':return `<path d="M${x-s} ${y+s*.7}l${s*.7}-${s*1.3} ${s*.5} ${s*.7} ${s*.3}-${s*.4} ${s*.5} ${s}z" ${k}/>`;
+case 'stage':return `<path d="M${x-s*.2} ${y-s}l-${s*.8} ${s*1.8}h${s*2}l-${s*.8}-${s*1.8}z" ${k}/>`;
+case 'code':return `<path d="M${x-s*.4} ${y-s*.7}l-${s*.6} ${s*.7} ${s*.6} ${s*.7}M${x+s*.4} ${y-s*.7}l${s*.6} ${s*.7}-${s*.6} ${s*.7}" ${k}/>`;
+case 'data':return `<ellipse cx="${x}" cy="${y-s*.55}" rx="${s*.85}" ry="${s*.32}" ${k}/><path d="M${x-s*.85} ${y-s*.55}v${s*1.1}a${s*.85} ${s*.32} 0 0 0 ${s*1.7} 0v-${s*1.1}" ${k}/>`;
+case 'lang':return `<path d="M${x-s} ${y-s*.7}h${s*2}v${s*1.2}h-${s*1.1}l-${s*.6} ${s*.5}v-${s*.5}h-${s*.3}z" ${k}/>`;
+default:return `<path d="M${x-s*.8} ${y+s}V${y}a${s*.8} ${s*.8} 0 0 1 ${s*1.6} 0v${s}" ${k}/>`}}
+function medal(c,id){return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l24 14v28L32 60 8 46V18z" fill="#07061a" stroke="${c}" stroke-width="2.5"/><path d="M32 11l18 10.5v21L32 53 14 42.5v-21z" fill="none" stroke="${c}" stroke-width="1" opacity=".45"/>${glyph(id,32,32,24,c)}</svg>`}
+
+/* top bar */
+function topbar(){const L=level(),lo=need(L),hi=need(L+1),f=Math.min(1,(S.xp-lo)/(hi-lo));$('#top').innerHTML=`<i></i><i></i><i></i><a class="wt" href="#home">imminence@mercor<span class="full">: ~/skill-quest-lab</span></a><span class="wst" title="Level ${L}, ${title(L)}"><span class="k">lv</span>${L} <span class="xb">${bar(f,8)}</span></span><span class="wst" title="Total XP">${S.xp}<span class="k">xp</span></span><span class="wst y" title="Day streak">${S.streak}<span class="k">d</span></span><button class="kbtn snd" id="snd" aria-label="${S.sound?'Mute sounds':'Turn sounds on'}" title="${S.sound?'Mute sounds':'Turn sounds on'}">${S.sound?'snd':'mute'}</button><button class="kbtn" id="kbtn" aria-label="Jump to a chapter" title="Jump to a chapter (Ctrl+K or /)">⌘K<span class="full"> · jump</span></button>`;$('#snd').onclick=()=>{S.sound=!S.sound;save();topbar();sfx.tap()};$('#kbtn').onclick=openPal;document.documentElement.style.setProperty('--toph',($('#top').offsetHeight||52)+'px');tmux()}
+
+/* tmux bar: one tab per world + overall progress */
+function tmux(){const h=location.hash.slice(1);let cur='';if(h.startsWith('m-')){const m=mOf(h.slice(2));cur=m?m.w:''}else if(h.startsWith('w-'))cur=h.slice(2);$('#tml').innerHTML=WS.map((w,i)=>`<a href="#w-${w.id}" class="${cur===w.id?'on':''}">${i+1}:${esc(slugW(w))}</a>`).join('');$('#prog').textContent=Math.round(doneCount()/MS.length*100)+'%';const tk=$('#ticks');if(tk)tk.textContent='✓ '+doneCount()+'/'+MS.length;const on=$('#tml a.on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
+function clock(){const c=$('#clock');if(c)c.textContent=new Date().toTimeString().slice(0,5)}
+
+/* views */
+const fitTag=f=>f==='strong'?'<span class="pill green">YOUR STRENGTH</span>':f==='grow'?'<span class="pill yellow">BUILD UP</span>':'<span class="pill blue">LONG GAME</span>';
+function prog(m){const s=ms(m.id);return [s.l,s.p,s.q>=6,s.iv.length>=3,(s.pr.length>0||!(m.pr&&m.pr.length))]}
+const dots=p=>'<span class="dots">'+p.map(x=>x?'<span class="on">[x]</span>':'<span class="off">[ ]</span>').join('')+'</span>';
+function home(){const L=level(),dn=doneCount(),nx=nextMod(),spark=Math.round(dn/MS.length*100),nq=MS.reduce((a,m)=>a+m.quiz.length,0),niv=MS.reduce((a,m)=>a+m.iv.length,0)+GEN.length;const cur=WS.findIndex(w=>worldMods(w.id).some(m=>!ms(m.id).done));const ci=cur<0?WS.length-1:cur;
+const nl=MS.reduce((a,m)=>a+m.learn.length,0);$('#app').innerHTML=`<header class="hero"><div class="topline"><div class="im-mark"><span class="im-dot"></span>IMMINENCE</div><div class="tags"><span>DEC 23, 2026</span><span>MERCOR PREP</span></div></div><div class="kick">STUDY GAME · AI TRAINER INTERVIEW · ${MS.length} CHAPTERS</div><h1 class="big">Skill Quest Lab</h1><p class="sub">Help Juno the baby AI grow up. Learn every skill an AI trainer needs. Then pass the Gate.</p><div class="boot"><div><span class="g">[  OK  ]</span> ${WS.length} worlds · ${MS.length} chapters · ${nl} lessons loaded</div><div><span class="g">[  OK  ]</span> ${nq} quiz questions · ${niv} interview answers</div><div><span class="g">[  OK  ]</span> progress saves in this browser · press / or tap ⌘K to jump</div></div><div class="stats"><div class="stat"><b>${L}</b><span>level · ${esc(title(L))}</span></div><div class="stat"><b>${S.xp}</b><span>xp earned</span></div><div class="stat"><b>${S.streak}</b><span>day streak</span></div><div class="stat"><b>${spark}%</b><span>Juno's spark · ${dn}/${MS.length}</span></div></div><div class="row" style="margin-top:18px"><a class="btn" href="#m-${nx.id}"><span class="p">$</span> ${dn?'CONTINUE':'START'}: ${esc(nx.t)}</a><a class="btn ghost" href="#quick"><span class="p">$</span> QUICK QUIZ</a><a class="btn ghost" href="#mock"><span class="p">$</span> MOCK INTERVIEW</a></div></header><h2 id="map"><span class="h-tag">[00]</span><span class="h-hash">##</span> The map</h2>`
++win('ls -la ./worlds',WS.map((w,i)=>{const mods=worldMods(w.id),d=mods.filter(m=>ms(m.id).done).length;return `<a class="toc-row ${i===ci?'here':''}" href="#w-${w.id}" data-w="${w.id}"><span class="tn">${pad2(i+1)}</span><span class="tt">${esc(w.n)}${i===ci?'<span class="here-t">&lt;- you are here</span>':''}<small>${mods.length} chapter${mods.length>1?'s':''}</small></span><span class="tb">${bar(mods.length?d/mods.length:0,10)}</span><span class="td">${d}/${mods.length}</span></a>`}).join(''),'tocwin',`<span style="color:var(--dim)">${dn}/${MS.length} done</span>`)
++WS.map((w,wi)=>{const mods=worldMods(w.id);return `<section class="part" id="w-${w.id}"><div class="part-k">WORLD ${pad2(wi+1)}</div><h2 class="part-t">${esc(w.n)}</h2><p class="part-e">${w.b}</p></section><div class="mods">${mods.map(m=>{const s=ms(m.id),p=prog(m),n=MS.indexOf(m)+1;return `<a class="term mcard" href="#m-${m.id}"><div class="t-bar"><i></i><i></i><i></i><span class="t-title">CH.${pad2(n)}</span><span class="t-right">${s.done?'<span class="done-t">✓ DONE</span>':fitTag(m.fit)}</span></div><div class="t-body"><div class="mt"><span class="h-hash">#</span>${esc(m.t)}</div><div class="sum">${esc(m.sum)}</div><div class="foot">${dots(p)}<span>${s.q?'best '+s.q+'/'+m.quiz.length:''}</span></div></div></a>`}).join('')}</div>`}).join('')
++`<h2 id="badges"><span class="h-tag">[09]</span><span class="h-hash">##</span> Badge shelf</h2><p class="small">Finish every chapter in a world to win its medal.</p><div class="badges">${WS.map(w=>{const on=worldMods(w.id).every(m=>ms(m.id).done);return `<div class="bdg ${on?'':'off'}">${medal('#a99dff',w.id)}<span>${esc(w.short||w.n)}</span><span class="st">${on?'UNLOCKED':'LOCKED'}</span></div>`}).join('')}</div><footer><p>Your progress saves in this browser on this device. Facts about Mercor were checked in December 2026; always check the live job page before you apply.</p><button class="btn ghost" style="--bc:var(--r)" id="reset"><span class="p">$</span> RESET PROGRESS</button></footer>`;
+document.querySelectorAll('.toc-row').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('w-'+a.dataset.w);el&&el.scrollIntoView({behavior:reduce?'auto':'smooth'})});
+$('#reset').onclick=()=>confirmBox('Erase all XP, streaks and chapters? This cannot be undone.','Erase it',()=>{const snd=S.sound;S=def();S.sound=snd;save();topbar();home();toast('fresh start')});tmux()}
+function confirmBox(msg,yes,fn){$('#modalc').innerHTML=`<div class="t-bar"><i></i><i></i><i></i><span class="t-title" style="color:var(--r)">!! confirm</span></div><div class="t-body"><p class="big">${esc(msg)}</p><div class="row" style="margin:12px 0 6px"><button class="btn" style="--bc:var(--r)" id="my">${esc(yes)}</button><button class="btn ghost" id="mn">Cancel</button></div></div>`;$('#modal').classList.add('on');$('#mn').onclick=()=>$('#modal').classList.remove('on');$('#my').onclick=()=>{$('#modal').classList.remove('on');fn()};$('#mn').focus()}
+
+let tab='learn';
+function modView(id){const m=mOf(id);if(!m)return home();const w=wOf(m.w),s=ms(m.id),i=MS.indexOf(m),c=col(w);const tabs=[['learn','learn'],['pro','pro-kit'],['quiz','quiz'],['iv','interview'],['pr','practice']].filter(t=>t[0]!=='pr'||(m.pr&&m.pr.length));const p=prog(m);const ck={learn:p[0],pro:p[1],quiz:p[2],iv:p[3],pr:p[4]};$('#app').innerHTML=`<div><a class="back" href="#home">← cd ~/map</a><div class="cmdk">cd ~/worlds/${esc(slugW(w))}/ch${pad2(i+1)}</div><div class="secbar"><span class="sn">[${pad2(i+1)}]</span><div><h1>${esc(m.t)}</h1><div class="ss">// ${esc(w.n)} · chapter ${i+1} of ${MS.length} ${fitTag(m.fit)}</div></div></div>${story(m.s)}<div class="tabs" role="tablist">${tabs.map(([k,n],ti)=>`<button class="tab ${ck[k]?'ck':''}" role="tab" aria-selected="${tab===k}" data-t="${k}"><span class="n">${ti+1}:</span>${n}</button>`).join('')}</div><div id="pane" class="panel"></div><div class="finish" id="fin"></div></div>`;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sfx.tap();modView(id);const tb=document.querySelector('.tabs');scrollTo({top:Math.max(0,tb.getBoundingClientRect().top+scrollY-(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||52)-4),behavior:'auto'})});if(!tabs.find(t=>t[0]===tab))tab='learn';pane(m);finish(m);tmux()}
+function pane(m){const el=$('#pane'),s=ms(m.id);if(tab==='learn'){const n=m.learn.length;el.innerHTML=m.learn.map(([h,b],li)=>win(`cat lesson-${pad2(li+1)}.md`,`<h3><span class="h-hash">##</span>${h}</h3>${b}`,'lesson',`<span class="dim">${li+1}/${n}</span>`)).join('')+`<div class="row"><button class="btn" id="gotit" ${s.l?'disabled':''}>${s.l?'lesson done ✓':'$ mark-read +20 xp'}</button>${s.l?'<button class="btn ghost" data-go="pro">next: pro-kit →</button>':''}</div>`;const g=$('#gotit');if(g)g.onclick=e=>{if(s.l)return;s.l=1;gain(20,e);sfx.ok();burst(e.clientX,e.clientY,30);modView(m.id)}}
+else if(tab==='pro'){const k=m.pro;el.innerHTML=win('man --words-pros-use',`<ul class="terms">${k.terms.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`,'acc')+`<div class="grid2">${win('which --tools',`<ul>${k.tools.map(x=>`<li>${x}</li>`).join('')}</ul>`)}${win('cat normal-day.log',`<ol>${k.day.map(x=>`<li>${x}</li>`).join('')}</ol>`)}${win('grep -i "mistakes that get people cut"',`<ul>${k.oops.map(x=>`<li>${x}</li>`).join('')}</ul>`,'warn')}${win('cat great-work.md',`<ul>${k.great.map(x=>`<li>${x}</li>`).join('')}</ul>`,'good')}</div>${win('./task --real-style',k.task,'task acc')}${win('whoami --fit',`<p>${k.fit}</p>`,'why',fitTag(m.fit))}<div class="row"><button class="btn" id="gotit" ${s.p?'disabled':''}>${s.p?'pro kit done ✓':'$ got-it +20 xp'}</button>${s.p?'<button class="btn ghost" data-go="quiz">next: quiz →</button>':''}</div>`;const g=$('#gotit');if(g)g.onclick=e=>{if(s.p)return;s.p=1;gain(20,e);sfx.ok();burst(e.clientX,e.clientY,30);modView(m.id)}}
+else if(tab==='quiz'){runQuiz(el,m.quiz.map((q,qi)=>({...q,key:qi})),{title:'pass with 6+',onRight:(q,e)=>{if(!s.qk.includes(q.key)){s.qk.push(q.key);gain(10,e)}},onEnd:(sc,n)=>{if(sc>s.q)s.q=sc;if(sc===n&&!s.perfect){s.perfect=1;gain(30);toast('perfect score: +30 bonus xp')}save();finish(m);const t=document.querySelector('.tab[data-t=quiz]');if(t&&s.q>=6)t.classList.add('ck')},again:()=>pane(m),next:s.q>=6?()=>{tab='iv';modView(m.id)}:null})}
+else if(tab==='iv'){el.innerHTML=win('README',`<p class="big">How to practise: read the question, then answer out loud like you are on camera. Then tap to see a strong answer. Open at least 3 to tick this off.</p>`,'why')+m.iv.map(([q,a],qi)=>`<div class="term iv ${s.iv.includes(qi)?'open':''}" data-i="${qi}"><div class="t-bar"><i></i><i></i><i></i><span class="t-title">interview --q ${pad2(qi+1)}</span><span class="t-right">${s.iv.includes(qi)?'<span class="done-badge">✓</span>':''}</span></div><div class="t-body"><div class="q">${q}</div><button class="btn ghost reveal">${s.iv.includes(qi)?'$ strong-answer':'$ show --strong-answer +5 xp'}</button><div class="ans">${a}</div></div></div>`).join('');el.querySelectorAll('.reveal').forEach(b=>b.onclick=e=>{const c=b.closest('.iv'),qi=+c.dataset.i;c.classList.toggle('open');if(!s.iv.includes(qi)){s.iv.push(qi);gain(5,e);sfx.tap();const r=c.querySelector('.t-right');if(r)r.innerHTML='<span class="done-badge">✓</span>';finish(m);if(s.iv.length>=3){const t=document.querySelector('.tab[data-t=iv]');t&&t.classList.add('ck')}}})}
+else if(tab==='pr'){el.innerHTML=m.pr.map((p,pi)=>{const opts=p.o?shuffle(p.o.map((o,oi)=>[o,oi])):null;return `<div class="term acc" data-i="${pi}"><div class="t-bar"><i></i><i></i><i></i><span class="t-title">practice --task ${pad2(pi+1)}</span></div><div class="t-body"><h3 style="margin-bottom:8px"><span class="h-hash">##</span>${p.t}</h3><p>${p.p}</p>${p.c?`<pre><code>${esc(p.c)}</code></pre>`:''}${opts?`<div class="opts">${opts.map(([o,oi])=>`<button class="opt" data-k="${oi}">${o}</button>`).join('')}</div>`:`<button class="btn ghost show">$ show --answer</button>`}<div class="why" style="display:none">${p.s}</div></div></div>`}).join('');el.querySelectorAll('.term[data-i]').forEach(c=>{const pi=+c.dataset.i,why=c.querySelector('.why');const award=e=>{if(!s.pr.includes(pi)){s.pr.push(pi);gain(15,e);finish(m);const t=document.querySelector('.tab[data-t=pr]');t&&t.classList.add('ck')}};c.querySelectorAll('.opt').forEach(b=>b.onclick=e=>{if(c.dataset.ans)return;c.dataset.ans=1;const right=b.dataset.k==='0';b.classList.add(right?'ok':'bad');if(!right)c.querySelector('.opt[data-k="0"]').classList.add('ok');why.style.display='block';why.classList.add(right?'ok':'bad');if(right){sfx.ok();burst(e.clientX,e.clientY,25)}else{sfx.bad();buzz(80)}award(e)});const sh=c.querySelector('.show');if(sh)sh.onclick=e=>{why.style.display='block';sh.remove();award(e)}})}
+el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;modView(m.id)})}
+function finish(m){const s=ms(m.id),p=prog(m),el=$('#fin');if(!el)return;const ready=p[0]&&p[2];const i=MS.indexOf(m),nx=MS[i+1];const req=[['Lesson read',p[0]],['Quiz 6+ of '+m.quiz.length,p[2]],['Pro kit (bonus)',p[1]],['3 interview answers (bonus)',p[3]]];if(s.done){el.innerHTML=win('✓ chapter complete',story(m.e,'cat ending.log').replace('class="term log"','class="term log" style="box-shadow:none;margin:0 0 12px"')+`<div class="row">${nx?`<a class="btn"  href="#m-${nx.id}"><span class="p">$</span> next: ${esc(nx.t)} →</a>`:''}<a class="btn ghost" href="#home">cd ~/map</a></div>`,'good');return}el.innerHTML=win('make finish-chapter',`<div class="req">${req.map(([t,y])=>`<span class="${y?'y':''}"><span class="bx2">[${y?'x':' '}]</span>${t}</span>`).join('')}</div><div class="row"><button class="btn" id="done" ${ready?'':'disabled'}>$ finish +50 xp</button>${ready?'':'<span class="small">needs the lesson + a quiz score of 6 or more</span>'}</div>`,'acc');$('#done').onclick=e=>{if(!ready||s.done)return;s.done=1;gain(50,e);sfx.win();party();buzz([40,40,80]);const w=m.w;if(worldMods(w).every(x=>ms(x.id).done)){setTimeout(()=>{toast('world medal won: '+wOf(w).n);party()},900)}save();finish(m);tmux();el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}}
+let quizKeys=null;
+function runQuiz(el,qs,o){let i=0,sc=0;const show=()=>{if(i>=qs.length){quizKeys=null;const n=qs.length,pass=sc>=Math.ceil(n*.75);el.innerHTML=win('quiz --result',`<div class="score"><div class="face">${face(pass?'happy':'sad')}</div><div class="num">${sc}/${n}</div><p class="big">${sc===n?'PERFECT! Juno is doing a happy dance.':pass?'You passed! Juno learned something new.':'Not yet. Read the lesson again and retry. Mistakes are how trainers grow.'}</p><div class="row" style="justify-content:center"><button class="btn ghost" id="qa">$ retry</button>${o.next&&pass?'<button class="btn" id="qn">next →</button>':''}</div></div>`,pass?'good':'warn');if(pass){sfx.win();party()}o.onEnd&&o.onEnd(sc,n);$('#qa').onclick=()=>o.again();const qn=$('#qn');if(qn)qn.onclick=()=>o.next();return}const q=qs[i];const opts=shuffle(q.o.map((t,k)=>[t,k]));el.innerHTML=win(`quiz --q ${pad2(i+1)}/${pad2(qs.length)}`,`<div class="qhead"><span>${esc(o.title||'')}${q.from?' · from: '+esc(q.from):''}</span><span>score ${sc}</span></div><div class="qbar">${bar(i/qs.length,24)} ${Math.round(i/qs.length*100)}%</div><div class="q">${q.q}</div><div class="opts">${opts.map(([t,k])=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div><div id="why"></div><div class="kbd-hint">keys: A B C D to answer · Enter for next</div>`,'acc');const pick=(b,e)=>{if(el.dataset.lock==='1')return;el.dataset.lock='1';const right=b.dataset.k==='0';b.classList.add(right?'ok':'bad');if(!right){el.querySelector('.opt[data-k="0"]').classList.add('ok');sfx.bad();buzz(90)}else{sc++;sfx.ok();const r=b.getBoundingClientRect();burst(e&&e.clientX?e.clientX:r.left+40,e&&e.clientY?e.clientY:r.top+20,28);o.onRight&&o.onRight(q,e&&e.clientX?e:{clientX:r.left+40,clientY:r.top})}$('#why').innerHTML=`<div class="why ${right?'ok':'bad'}"><b>${right?'Yes! ':'Not quite. '}</b>${q.e}</div><div class="row" style="margin-top:12px"><button class="btn" id="nxq">${i+1<qs.length?'next question →':'see score'}</button></div>`;$('#nxq').onclick=()=>{i++;el.dataset.lock='0';show()};$('#nxq').focus({preventScroll:true})};const bs=[...el.querySelectorAll('.opt')];bs.forEach(b=>b.onclick=e=>pick(b,e));quizKeys=k=>{const n='ABCDEFGH'.indexOf(k.toUpperCase());if(n>=0&&bs[n]&&el.dataset.lock!=='1'){pick(bs[n]);return true}return false}};el.dataset.lock='0';show()}
+function quick(){const pool=[];MS.forEach(m=>m.quiz.forEach(q=>pool.push({...q,w:m.w,from:m.t})));const qs=shuffle(pool).slice(0,10);$('#app').innerHTML=`<div><a class="back" href="#home">← cd ~/map</a><div class="cmdk">quick-quiz --n 10 --from all-worlds</div><div class="secbar"><span class="sn">[QQ]</span><div><h1>Quick quiz</h1><div class="ss">// 10 random questions from every world · +4 XP for each right answer</div></div></div><div id="pane" class="panel"></div></div>`;runQuiz($('#pane'),qs,{title:'mixed',onRight:(q,e)=>gain(4,e),onEnd:()=>{S.quick++;save()},again:quick});tmux()}
+function mock(){const pool=GEN.map(x=>({q:x[0],a:x[1],from:'General'}));MS.forEach(m=>m.iv.forEach(([q,a])=>pool.push({q,a,from:m.t})));const qs=[pool[0],...shuffle(pool.slice(1)).slice(0,4)];let i=0,tot=0,tm=0;const W0='#ffd166';$('#app').innerHTML=`<div><a class="back" href="#home">← cd ~/map</a><div class="cmdk">mock-interview --questions 5</div><div class="secbar"><span class="sn">[MI]</span><div><h1>Mock interview</h1><div class="ss">// five questions, like the real AI interview · answer out loud · aim for 60 to 90 seconds each</div></div></div>${story([['gate','Welcome. I will ask you five questions. Speak clearly. Give real examples. When you finish an answer, tap Done.']],'interview.log')}<div id="pane" class="panel"></div></div>`;const el=$('#pane');const ring=(t)=>{const f=Math.min(1,t/90),C=2*Math.PI*40;return `<svg class="timer" viewBox="0 0 96 96" role="img" aria-label="${t} seconds"><circle cx="48" cy="48" r="40" stroke="#25205a" stroke-width="8" fill="none"/><circle cx="48" cy="48" r="40" stroke="${t>90?'#ff4d5e':t>=60?'#3ddc97':'#ffd166'}" stroke-width="8" fill="none" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 48 48)" stroke-linecap="round"/><text x="48" y="55" text-anchor="middle" font-family="JBM,ui-monospace,monospace" font-weight="800" font-size="20" fill="#fff">${t}s</text></svg>`};const show=()=>{clearInterval(tm);window.__t=0;if(i>=qs.length){S.mock++;save();el.innerHTML=win('interview --result',`<div class="score"><div class="face" style="color:${W0}">[ GATE ]</div><div class="num">${tot} xp</div><p class="big">Interview complete. The Gate glows a little brighter. Do this every day before your real interview.</p><div class="row" style="justify-content:center"><button class="btn" style="--bc:${W0}" id="again">$ mock-interview --new</button><a class="btn ghost" style="--bc:${W0}" href="#home">cd ~/map</a></div></div>`,'good');sfx.win();party();$('#again').onclick=mock;return}const q=qs[i];let t=0;el.innerHTML=win(`interview --q ${i+1}/${qs.length}`,`<div class="qhead"><span>from: ${esc(q.from)}</span><span>${bar(i/qs.length,10)}</span></div><div class="q" style="margin-top:10px">${q.q}</div><div class="row"><div id="ring">${ring(0)}</div><button class="btn" style="--bc:${W0}" id="go">$ start talking</button></div><div class="ans" id="ans" style="display:none;margin-top:12px"><div class="why">${q.a}</div><p class="big" style="margin-top:12px">How did you do?</p><div class="row"><button class="btn" style="--bc:#3ddc97" data-r="10">NAILED IT</button><button class="btn" style="--bc:#ffd166" data-r="6">OKAY</button><button class="btn" style="--bc:#ff4d5e" data-r="3">NEED WORK</button></div></div>`,'acc');$('#go').onclick=()=>{if($('#go').dataset.on){clearInterval(tm);$('#go').remove();$('#ans').style.display='block';return}$('#go').dataset.on=1;$('#go').textContent='$ done';sfx.tap();tm=setInterval(()=>{t++;const r=$('#ring');if(!r)return clearInterval(tm);r.innerHTML=ring(t)},1000);window.__t=tm};el.querySelectorAll('[data-r]').forEach(b=>b.onclick=e=>{const n=+b.dataset.r;tot+=n;gain(n,e);i++;show()})};show();tmux()}
+function route(){const h=location.hash.slice(1);clearInterval(window.__t);quizKeys=null;closePal();if(h.startsWith('m-')){const id=h.slice(2);if(route.last!==h)tab='learn';route.last=h;modView(id);scrollTo(0,0)}else if(h==='quick'){route.last=h;quick();scrollTo(0,0)}else if(h==='mock'){route.last=h;mock();scrollTo(0,0)}else{const was=route.last;route.last='home';home();if(h.startsWith('w-')){const el=document.getElementById(h);el&&el.scrollIntoView()}else if(was&&was.startsWith('m-')){const m=mOf(was.slice(2));const el=m&&document.getElementById('w-'+m.w);el&&el.scrollIntoView()}else scrollTo(0,0)}}
+
+/* jump palette */
+const HEADS=[['map','home',1,'~'],['quick quiz (10 questions)','quick',1,'$'],['mock interview','mock',1,'$']].concat(...WS.map((w,wi)=>[[w.n,'w-'+w.id,1,'W'+(wi+1)]].concat(worldMods(w.id).map(m=>[m.t,'m-'+m.id,2,'ch'+pad2(MS.indexOf(m)+1),m.sum+' '+m.id]))));
+let psel=0,pshown=[];
+function prender(){const s=$('#palq').value.toLowerCase().trim();pshown=HEADS.filter(h=>!s||(h[0]+' '+h[3]+' '+(h[4]||'')).toLowerCase().includes(s)).slice(0,80);psel=Math.min(psel,Math.max(0,pshown.length-1));const l=$('#pall');l.innerHTML='';pshown.forEach((h,i)=>{const a=document.createElement('a');a.href='#'+h[1];a.className='l'+h[2]+(i===psel?' sel':'');a.innerHTML=`<span class="pk">${esc(h[3])}</span><span>${esc(h[0])}${h[2]===2&&ms(h[1].slice(2)).done?' <span class="done-badge">✓</span>':''}</span>`;a.onclick=()=>closePal();l.appendChild(a)})}
+function openPal(){$('#pal').hidden=false;$('#palq').value='';psel=0;prender();$('#palq').focus()}
+function closePal(){const p=$('#pal');if(p)p.hidden=true}
+$('#pal').addEventListener('click',e=>{if(e.target.id==='pal')closePal()});
+$('#palq').addEventListener('input',()=>{psel=0;prender()});
+addEventListener('keydown',e=>{const pal=$('#pal'),typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
+ if((e.key==='k'&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&pal.hidden&&!typing)){e.preventDefault();openPal();return}
+ if(!pal.hidden){if(e.key==='Escape')closePal();else if(e.key==='ArrowDown'){psel=Math.min(psel+1,pshown.length-1);prender();e.preventDefault()}else if(e.key==='ArrowUp'){psel=Math.max(psel-1,0);prender();e.preventDefault()}else if(e.key==='Enter'&&pshown[psel]){e.preventDefault();const h='#'+pshown[psel][1];closePal();if(location.hash===h)route();else location.hash=h}return}
+ if(e.key==='Escape'&&$('#modal').classList.contains('on')){$('#modal').classList.remove('on');return}
+ if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&quizKeys&&e.key.length===1&&quizKeys(e.key))e.preventDefault()});
+
+function start(data){const saved=load();if(data&&typeof data.xp==='number')S=Object.assign(def(),data);else if(saved)S=saved;topbar();route();clock();setInterval(clock,15000);addEventListener('hashchange',route);addEventListener('resize',()=>document.documentElement.style.setProperty('--toph',($('#top').offsetHeight||52)+'px'));window.claude?.hot?.snapshot?.(()=>S)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
